@@ -857,10 +857,21 @@ function openLesson(id){
   const quizHtml=l.quiz.map((q,qi)=>`<div class="q" id="q${id}-${qi}"><p>Q${qi+1}. ${q.q}</p>
     ${q.o.map((o,oi)=>`<button class="opt" onclick="answerQ(${id},${qi},${oi},this)">${'ABCD'[oi]}. ${o}</button>`).join('')}
     <div class="explain" id="e${id}-${qi}"></div></div>`).join('');
+  const readingsHere=READINGS.filter(r=>r.lesson===id);
+  const essaysHere=ESSAYS.filter(e=>e.lesson===id);
+  const exactMap={5:'read1',9:'ex1',10:'mock3'};
+  const whereBox=`<div class="callout green"><b>Where is the practice for THIS lesson?</b><br>
+  <b>Reading Comprehension (${readingsHere.length}):</b> ${readingsHere.length?readingsHere.map(r=>escHtml(r.title)).join(' · '):'none tagged to this lesson'}<br>
+  <b>Essay Practice (${essaysHere.length}):</b> ${essaysHere.length?essaysHere.map(e=>escHtml(e.id)+' '+escHtml(e.title)).join(' · '):'none — use the essay at the bottom of this lesson'}<br>
+  <b>Exact File Questions:</b> the verbatim questions from the source files<br>
+  <span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+  <button class="btn" onclick="openReadings(${id})">Open Reading for Lesson ${id}</button>
+  <button class="btn alt" onclick="openEssays(${id})">Open Essays for Lesson ${id}</button>
+  <button class="btn alt" onclick="openExact('${exactMap[id]||'all'}')">Open Exact Questions</button></span></div>`;
   document.getElementById('lessonBody').innerHTML=`
   <button class="btn secondary" onclick="showHome()">← All lessons</button>
   <article class="lesson"><span class="num" style="background:#e0eaff;color:var(--brand);font-weight:700;border-radius:999px;padding:3px 12px">Lesson ${l.id} · ${l.file}</span>
-  <h2 style="margin-top:10px">${l.title}</h2><div>${l.html}</div>
+  <h2 style="margin-top:10px">${l.title}</h2>${whereBox}<div>${l.html}</div>
   <h3>Key words — learn these first</h3><table>${vocabRows}</table>
   <h3>Check yourself — quiz ${l.quiz.length} questions (click an answer)</h3>
   <p class="sub" id="lessonScore">Answer every question. Explanations appear instantly.</p>${quizHtml}
